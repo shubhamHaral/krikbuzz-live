@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
 
@@ -11,7 +12,9 @@ import LeaderboardPage from "./components/LeaderboardPage";
 import LiveMatchesPage from "./components/LiveMatchesPage";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
-const WS_URL = import.meta.env.VITE_WS_URL || "ws://localhost:5000/ws?matchId=demo";
+const WS_URL =
+  import.meta.env.VITE_WS_URL ||
+  "ws://localhost:5000/ws?matchId=demo";
 
 function App() {
   // Core Match & Navigation State
@@ -68,10 +71,23 @@ function App() {
   const runs = innings?.runs ?? 0;
   const wickets = innings?.wickets ?? 0;
   const legalBalls = innings?.legalBalls ?? 0;
-  const overs = `${Math.floor(legalBalls / 6)}.${legalBalls % 6}`;
-  const runRate = legalBalls > 0 ? (runs / (legalBalls / 6)).toFixed(2) : "0.00";
 
-  const recentBalls = [...balls].sort((a, b) => b.seq - a.seq).slice(0, 8);
+  const overs = `${Math.floor(legalBalls / 6)}.${legalBalls % 6}`;
+
+  const runRate =
+    legalBalls > 0
+      ? (runs / (legalBalls / 6)).toFixed(2)
+      : "0.00";
+
+  // Show only deliveries from the current cycle and innings
+  const recentBalls = balls
+    .filter(
+      (ball) =>
+        Number(ball.cycle) === Number(match?.currentCycle) &&
+        Number(ball.innings) === Number(match?.currentInnings)
+    )
+    .sort((a, b) => b.seq - a.seq)
+    .slice(0, 8);
 
   const getBallResult = (ball) => {
     if (ball.wicket) return "W";
@@ -99,6 +115,7 @@ function App() {
 
   const loadChatMessages = useCallback(async () => {
     setChatHistoryLoading(true);
+
     try {
       const response = await axios.get(`${API_URL}/matches/demo/chat`);
       setChatMessages(response.data.messages || []);
@@ -113,14 +130,18 @@ function App() {
 
   const loadBalls = useCallback(async () => {
     try {
-      const response = await axios.get(`${API_URL}/matches/demo/balls?since=0`);
+      const response = await axios.get(
+        `${API_URL}/matches/demo/balls?since=0`
+      );
+
       const receivedBalls = response.data.balls || [];
+
       setBalls(receivedBalls);
 
       if (receivedBalls.length > 0) {
         lastSeq.current = Math.max(
           lastSeq.current,
-          ...receivedBalls.map((ball) => ball.seq)
+          ...receivedBalls.map((ball) => Number(ball.seq))
         );
       }
     } catch (error) {
@@ -130,62 +151,86 @@ function App() {
 
   const loadLeaderboard = useCallback(async () => {
     try {
-      const response = await axios.get(`${API_URL}/matches/demo/leaderboard`);
+      const response = await axios.get(
+        `${API_URL}/matches/demo/leaderboard`
+      );
+
       setLeaderboard(response.data.leaderboard || []);
     } catch (error) {
       console.error("Leaderboard loading error:", error.message);
     }
   }, []);
 
-  // Handlers
+  // Ask Match AI
   const handleAskMatch = async () => {
     if (!question.trim()) return;
 
     try {
       setAskLoading(true);
       setAnswer("");
-      const response = await axios.post(`${API_URL}/matches/demo/ask`, {
-        question: question.trim(),
-      });
+
+      const response = await axios.post(
+        `${API_URL}/matches/demo/ask`,
+        {
+          question: question.trim(),
+        }
+      );
+
       setAnswer(response.data.answer);
     } catch (error) {
       setAnswer(
-        error.response?.data?.message || "Unable to get an answer right now."
+        error.response?.data?.message ||
+        "Unable to get an answer right now."
       );
     } finally {
       setAskLoading(false);
     }
   };
 
+  // Authentication
   const handleAuth = async (e) => {
     e.preventDefault();
     setAuthError("");
     setAuthLoading(true);
 
     try {
-      const endpoint = authMode === "login" ? "/auth/login" : "/auth/signup";
+      const endpoint =
+        authMode === "login" ? "/auth/login" : "/auth/signup";
+
       const payload =
         authMode === "login"
           ? { email: authEmail, password: authPassword }
-          : { name: authName, email: authEmail, password: authPassword };
+          : {
+            name: authName,
+            email: authEmail,
+            password: authPassword,
+          };
 
-      const response = await axios.post(`${API_URL}${endpoint}`, payload);
+      const response = await axios.post(
+        `${API_URL}${endpoint}`,
+        payload
+      );
 
       localStorage.setItem("krikbuzz_token", response.data.token);
-      localStorage.setItem("krikbuzz_user", JSON.stringify(response.data.user));
+      localStorage.setItem(
+        "krikbuzz_user",
+        JSON.stringify(response.data.user)
+      );
 
       setUser(response.data.user);
       setShowAuth(false);
       setAuthPassword("");
     } catch (error) {
       setAuthError(
-        error.response?.data?.message || "Authentication failed. Please try again."
+        error.response?.data?.message ||
+        "Authentication failed. Please try again."
       );
     } finally {
       setAuthLoading(false);
     }
   };
 
+  // Predictions
   const handlePrediction = async () => {
     if (!user) {
       setShowAuth(true);
@@ -196,6 +241,7 @@ function App() {
     if (!innings || !match) return;
 
     const token = localStorage.getItem("krikbuzz_token");
+
     if (!token) {
       setShowAuth(true);
       setAuthMode("login");
@@ -206,7 +252,6 @@ function App() {
       setPredictionLoading(true);
       setPredictionMessage("");
 
-      // Calculate upcoming over (same as backend)
       let nextOver = Math.floor(innings.legalBalls / 6) + 1;
 
       const ballsResponse = await axios.get(
@@ -217,6 +262,7 @@ function App() {
 
       const currentOverStarted = fetchedBalls.some(
         (ball) =>
+          Number(ball.cycle) === Number(match.currentCycle) &&
           Number(ball.innings) === Number(match.currentInnings) &&
           Number(ball.over) === nextOver
       );
@@ -226,8 +272,6 @@ function App() {
       }
 
       console.log("Upcoming Over:", nextOver);
-
-
 
       if (nextOver > 20) {
         setPredictionMessage("No more overs available.");
@@ -243,8 +287,8 @@ function App() {
         },
         {
           headers: {
-            Authorization: `Bearer ${token}`
-          }
+            Authorization: `Bearer ${token}`,
+          },
         }
       );
 
@@ -255,17 +299,23 @@ function App() {
         error.response?.status,
         error.response?.data || error.message
       );
+
       setPredictionMessage(
-        error.response?.data?.message || "Unable to submit prediction."
+        error.response?.data?.message ||
+        "Unable to submit prediction."
       );
     } finally {
       setPredictionLoading(false);
     }
   };
 
+  // Chat Typing
   const handleTyping = async () => {
     const token = localStorage.getItem("krikbuzz_token");
-    if (!token || Date.now() - lastTypingSentRef.current < 2000) return;
+
+    if (!token || Date.now() - lastTypingSentRef.current < 2000) {
+      return;
+    }
 
     lastTypingSentRef.current = Date.now();
 
@@ -273,7 +323,11 @@ function App() {
       await axios.post(
         `${API_URL}/matches/demo/chat/typing`,
         {},
-        { headers: { Authorization: `Bearer ${token}` } }
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
       );
     } catch (error) {
       console.error(
@@ -284,11 +338,14 @@ function App() {
     }
   };
 
+  // Send Chat Message
   const handleSendChat = async (e) => {
     e.preventDefault();
+
     if (!chatText.trim()) return;
 
     const token = localStorage.getItem("krikbuzz_token");
+
     if (!token) {
       setShowAuth(true);
       setAuthMode("login");
@@ -304,14 +361,20 @@ function App() {
       await axios.post(
         `${API_URL}/matches/demo/chat`,
         { text: chatText.trim() },
-        { headers: { Authorization: `Bearer ${token}` } }
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
       );
 
       setMessageStatus("Sent ✓");
       setChatText("");
+
       await loadChatMessages();
     } catch (error) {
       setMessageStatus("Failed to send");
+
       setChatError(
         error.response?.data?.message ||
         "Unable to send message. Please try again."
@@ -321,8 +384,10 @@ function App() {
     }
   };
 
+  // Chat Reactions
   const handleReaction = async (chatId, emoji) => {
     const token = localStorage.getItem("krikbuzz_token");
+
     if (!token) {
       setShowAuth(true);
       setAuthMode("login");
@@ -333,55 +398,57 @@ function App() {
       await axios.post(
         `${API_URL}/matches/demo/chat/${chatId}/reactions`,
         { emoji },
-        { headers: { Authorization: `Bearer ${token}` } }
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
       );
     } catch (error) {
       setChatError(
-        error.response?.data?.message || "Unable to update reaction."
+        error.response?.data?.message ||
+        "Unable to update reaction."
       );
     }
   };
 
-  // Sidebar navigation handler
+  // Sidebar Navigation
   const handleSectionNavigation = (section) => {
     setActiveSection(section);
     setMobileOpen(false);
     setNavigationRequest({ section });
   };
 
-
-
-  // ADD THIS useEffect HERE
   useEffect(() => {
     if (!navigationRequest) return;
 
     const { section } = navigationRequest;
 
-
     if (section === "Fan Community") return;
 
     if (section === "Dashboard") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
       return;
     }
 
     const sectionIds = {
       "Live Matches": "live-matches-section",
-      "Predictions": "predictions-section",
-      "Leaderboard": "leaderboard-section"
+      Predictions: "predictions-section",
+      Leaderboard: "leaderboard-section",
     };
 
     const target = document.getElementById(sectionIds[section]);
 
     target?.scrollIntoView({
       behavior: "smooth",
-      block: "start"
+      block: "start",
     });
   }, [navigationRequest]);
 
-
-
-  // Effects
+  // Outside Click
   useEffect(() => {
     const handleOutsideClick = (event) => {
       if (!event.target.closest("[data-reaction-picker]")) {
@@ -390,39 +457,69 @@ function App() {
     };
 
     document.addEventListener("mousedown", handleOutsideClick);
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+    };
   }, []);
 
+  // Message Status Timer
   useEffect(() => {
     if (!messageStatus || messageStatus === "Sending...") return;
-    const timer = setTimeout(() => setMessageStatus(""), 3000);
+
+    const timer = setTimeout(() => {
+      setMessageStatus("");
+    }, 3000);
+
     return () => clearTimeout(timer);
   }, [messageStatus]);
 
+  // Load Chat When Fan Community Opens
   useEffect(() => {
     if (activeSection === "Fan Community") {
       loadChatMessages();
     }
   }, [activeSection, loadChatMessages]);
 
+  // Auto Scroll Chat
   useEffect(() => {
     if (activeSection === "Fan Community") {
-      chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      chatEndRef.current?.scrollIntoView({
+        behavior: "smooth",
+      });
     }
   }, [chatMessages, activeSection]);
 
+  // Load Initial Match Data
   useEffect(() => {
+    let cancelled = false;
+
     const loadInitialData = async () => {
       setLoading(true);
-      await Promise.all([loadMatch(), loadBalls(), loadLeaderboard()]);
-      setLoading(false);
+
+      await Promise.all([
+        loadMatch(),
+        loadBalls(),
+        loadLeaderboard(),
+      ]);
+
+      if (!cancelled) {
+        setLoading(false);
+      }
     };
 
     loadInitialData();
+
+    return () => {
+      cancelled = true;
+    };
   }, [loadMatch, loadBalls, loadLeaderboard]);
 
-  // Native WebSocket connection with automatic replay and reconnect
+  // WebSocket Connection
+  // Connect only after initial match and ball data have loaded.
   useEffect(() => {
+    if (loading) return;
+
     let socket;
     let reconnectTimer;
     let stopped = false;
@@ -432,7 +529,10 @@ function App() {
       if (stopped || connecting) return;
 
       connecting = true;
-      socket = new WebSocket(`${WS_URL}&since=${lastSeq.current}`);
+
+      socket = new WebSocket(
+        `${WS_URL}&since=${lastSeq.current}`
+      );
 
       socket.onopen = () => {
         connecting = false;
@@ -440,44 +540,55 @@ function App() {
       };
 
       socket.onmessage = (event) => {
-        console.log("WEBSOCKET MESSAGE RECEIVED:", event.data);
         try {
           const data = JSON.parse(event.data);
 
+          // Leaderboard Update
           if (data.type === "leaderboard") {
-            setLeaderboard(data.leaderboard);
+            setLeaderboard(data.leaderboard || []);
             return;
           }
 
+          // New Ball
           if (data.type === "ball" && data.ball) {
             const { ball } = data;
 
-            // Ignore duplicate or already processed deliveries
-            if (ball.seq <= lastSeq.current) {
+            // Ignore duplicate deliveries
+            if (Number(ball.seq) <= lastSeq.current) {
               return;
             }
 
-            lastSeq.current = ball.seq;
+            lastSeq.current = Number(ball.seq);
 
-            setBalls((previous) => {
-              if (previous.some((item) => item.seq === ball.seq)) return previous;
-              return [...previous, ball].sort((a, b) => a.seq - b.seq);
-            });
-
-            // Update scoreboard directly from the delivery
+            // Update scoreboard only for the current cycle and innings
             setMatch((previous) => {
               if (!previous) return previous;
 
-              const inningsIndex = ball.innings - 1;
+              if (
+                Number(ball.cycle) !== Number(previous.currentCycle) ||
+                Number(ball.innings) !== Number(previous.currentInnings)
+              ) {
+                return previous;
+              }
+
+              const inningsIndex = previous.currentInnings - 1;
               const currentInnings = previous.innings?.[inningsIndex];
+
               if (!currentInnings) return previous;
 
               const updatedInnings = [...previous.innings];
+
               updatedInnings[inningsIndex] = {
                 ...currentInnings,
-                runs: currentInnings.runs + ball.totalRuns,
-                wickets: currentInnings.wickets + (ball.wicket ? 1 : 0),
-                legalBalls: currentInnings.legalBalls + (ball.legalBall ? 1 : 0),
+                runs:
+                  currentInnings.runs +
+                  Number(ball.totalRuns || 0),
+                wickets:
+                  currentInnings.wickets +
+                  (ball.wicket ? 1 : 0),
+                legalBalls:
+                  currentInnings.legalBalls +
+                  (ball.legalBall ? 1 : 0),
               };
 
               return {
@@ -486,23 +597,43 @@ function App() {
                 lastBallSeq: ball.seq,
               };
             });
+
+            // Add new deliveries to the ball feed
+            setBalls((previous) => {
+              if (previous.some((item) => item.seq === ball.seq)) {
+                return previous;
+              }
+
+              return [...previous, ball].sort(
+                (a, b) => a.seq - b.seq
+              );
+            });
+
+            return;
           }
 
-          if (data.type === "match_update") {
+          // Match Cycle or Innings Update
+          if (data.type === "match_update" && data.match) {
             setMatch(data.match);
             return;
           }
 
+          // Commentary Update
           if (data.type === "commentary") {
             setBalls((previous) =>
               previous.map((ball) =>
                 ball.seq === data.seq
-                  ? { ...ball, commentary: data.commentary }
+                  ? {
+                    ...ball,
+                    commentary: data.commentary,
+                  }
                   : ball
               )
             );
+            return;
           }
 
+          // Chat Update
           if (data.type === "chat" && data.chat) {
             setChatMessages((previous) => {
               const exists = previous.some(
@@ -523,12 +654,16 @@ function App() {
 
               return [...previous, data.chat];
             });
+            return;
           }
 
+          // Online Fans
           if (data.type === "online_count") {
             setOnlineFans(data.count);
+            return;
           }
 
+          // Typing Indicator
           if (data.type === "typing" && data.user) {
             const currentUser = JSON.parse(
               localStorage.getItem("krikbuzz_user") || "null"
@@ -536,7 +671,9 @@ function App() {
 
             if (data.user.id !== currentUser?.id) {
               setTypingUser(data.user.name);
+
               clearTimeout(typingTimeoutRef.current);
+
               typingTimeoutRef.current = setTimeout(() => {
                 setTypingUser("");
               }, 5000);
@@ -553,6 +690,7 @@ function App() {
 
       socket.onclose = () => {
         connecting = false;
+
         if (!stopped) {
           setConnection("reconnecting");
           reconnectTimer = setTimeout(connect, 2000);
@@ -564,15 +702,17 @@ function App() {
 
     return () => {
       stopped = true;
+
       clearTimeout(reconnectTimer);
       clearTimeout(typingTimeoutRef.current);
 
-      if (socket && socket.readyState === WebSocket.OPEN) {
+      if (socket) {
         socket.close();
       }
     };
-  }, []);
+  }, [loading]);
 
+  // UI
   return (
     <div className="min-h-screen bg-[#080b14] text-slate-100">
       <div className="flex min-h-screen">
@@ -584,7 +724,7 @@ function App() {
           setMobileOpen={setMobileOpen}
         />
 
-        {/* Main content */}
+        {/* Main Content */}
         <main className="min-w-0 flex-1">
           {/* Header */}
           <Header
@@ -595,6 +735,7 @@ function App() {
             setShowAuth={setShowAuth}
             setMobileOpen={setMobileOpen}
           />
+
           {activeSection === "Fan Community" ? (
             <FanCommunity
               connection={connection}
@@ -669,10 +810,9 @@ function App() {
               leaderboard={leaderboard}
             />
           )}
-
-
         </main>
 
+        {/* Authentication Modal */}
         <AuthModal
           showAuth={showAuth}
           setShowAuth={setShowAuth}
