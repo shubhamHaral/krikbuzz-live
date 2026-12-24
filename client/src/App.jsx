@@ -10,8 +10,8 @@ import PredictionsPage from "./components/PredictionsPage";
 import LeaderboardPage from "./components/LeaderboardPage";
 import LiveMatchesPage from "./components/LiveMatchesPage";
 
-const API_URL = "http://localhost:5000/api";
-const WS_URL = "ws://localhost:5000/ws?matchId=demo";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+const WS_URL = import.meta.env.VITE_WS_URL || "ws://localhost:5000/ws?matchId=demo";
 
 function App() {
   // Core Match & Navigation State
