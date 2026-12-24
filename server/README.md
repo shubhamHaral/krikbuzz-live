@@ -1,44 +1,102 @@
-# Krikbuzz Live – Backend
+# 🏏 Krikbuzz Live – Backend
 
-Backend API and real-time server for Krikbuzz Live, a cricket match centre built using Node.js, Express.js, MongoDB, and WebSockets.
+The backend API and real-time server for **Krikbuzz Live**, a full-stack cricket match centre built using Node.js, Express.js, MongoDB, and WebSockets.
 
-## Tech Stack
+It manages authentication, match data, ball-by-ball updates, fan predictions, community chat, and AI-powered features.
+
+## 🌐 Deployment
+
+- Backend: https://krikbuzz-live-backend-sxdh.onrender.com
+- Frontend: https://krikbuzz-live-beige.vercel.app/
+- GitHub Repository: https://github.com/shubhamHaral/krikbuzz-live
+
+## 🛠️ Tech Stack
 
 - Node.js
 - Express.js
-- MongoDB and Mongoose
+- MongoDB
+- Mongoose
 - WebSocket (`ws`)
-- JSON Web Token (JWT) authentication
-- bcrypt password hashing
-- Google Gemini AI
+- JSON Web Token (JWT)
+- bcrypt
+- Google Gemini API
 
-## Features
+## 🚀 Features
 
-- User registration and login
-- JWT-based authentication
-- Fan and admin role authorization
-- Live match and ball-by-ball data
-- Automatic demo match simulator
-- Real-time updates through WebSockets
-- Fan predictions and scoring
-- Prediction leaderboard
-- Real-time fan community chat
-- Chat message rate limiting
-- AI-based chat moderation
-- AI-generated ball commentary
-- Ask Match AI with match-related answers
+### Authentication and Authorization
 
-## Getting Started
+- User registration and login.
+- JWT-based authentication.
+- Password hashing using bcrypt.
+- Fan and admin role authorization.
+- Protected backend routes.
 
-### 1. Install dependencies
+### Live Match Management
+
+- Live match data.
+- Ball-by-ball records.
+- Automatic demo match simulator.
+- Score and match statistics.
+- Persistent match data using MongoDB.
+
+### Real-Time Communication
+
+- WebSocket connections.
+- Live ball events.
+- Match updates.
+- Commentary events.
+- Chat and leaderboard updates.
+- Reconnection replay using sequence numbers.
+
+### Fan Predictions
+
+- Upcoming-over run predictions.
+- Prediction categories: 0–5, 6–10, and 11+.
+- Automatic prediction locking.
+- Prediction scoring.
+- Leaderboard management.
+
+### Fan Community
+
+- Real-time chat.
+- Typing indicators.
+- Message reactions.
+- Chat rate limiting.
+- AI-assisted message moderation.
+- Local rule-based moderation fallback when Gemini is unavailable.
+
+### AI Integration
+
+- AI-generated ball commentary.
+- Ask Match AI.
+- Match-related answers based on available match data.
+- Fallback handling when Gemini is unavailable.
+
+## ⚙️ Getting Started
+
+### Prerequisites
+
+- Node.js
+- npm
+- MongoDB local installation or MongoDB Atlas account
+- Google Gemini API key (for AI integration)
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/shubhamHaral/krikbuzz-live.git
+cd krikbuzz-live/server
+```
+
+### 2. Install dependencies
 
 ```bash
 npm install
 ```
 
-### 2. Configure environment variables
+### 3. Configure environment variables
 
-Create a `.env` file in the server root directory.
+Create a `.env` file in the server root directory using `.env.example` as a reference.
 
 Example:
 
@@ -47,81 +105,142 @@ PORT=5000
 MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret
 GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_MODEL=your_supported_gemini_model
 ```
 
-Do not commit your actual `.env` file or secret credentials to GitHub.
+Use the exact environment variable names documented in the project's `.env.example` and application code.
 
-### 3. Start the backend
+Never commit actual database credentials, API keys, JWT secrets, or `.env` files.
 
-```bash
-npm start
-```
+### 4. Start the backend
 
-If your project uses a development script:
+For development:
 
 ```bash
 npm run dev
 ```
 
-## API Endpoints
+For production:
+
+```bash
+npm start
+```
+
+The local backend is available at:
+
+```text
+http://localhost:5000
+```
+
+## 🔗 API Endpoints
 
 ### Health Check
 
-- `GET /api/health`
+| Method | Endpoint      | Purpose              |
+| ------ | ------------- | -------------------- |
+| GET    | `/api/health` | Backend health check |
 
 ### Authentication
 
-- `POST /api/auth/signup`
-- `POST /api/auth/login`
+| Method | Endpoint           | Purpose         |
+| ------ | ------------------ | --------------- |
+| POST   | `/api/auth/signup` | Register a user |
+| POST   | `/api/auth/login`  | User login      |
 
 ### Matches
 
-- `GET /api/matches`
-- `GET /api/matches/:id/balls?since=<seq>`
+| Method | Endpoint                         | Purpose               |
+| ------ | -------------------------------- | --------------------- |
+| GET    | `/api/matches`                   | Retrieve matches      |
+| GET    | `/api/matches/:id/balls?since=0` | Retrieve ball records |
 
 ### Predictions
 
-- `POST /api/matches/:id/predictions`
-- `GET /api/matches/:id/leaderboard`
+| Method | Endpoint                       | Purpose              |
+| ------ | ------------------------------ | -------------------- |
+| POST   | `/api/matches/:id/predictions` | Submit prediction    |
+| GET    | `/api/matches/:id/leaderboard` | Retrieve leaderboard |
 
-### Chat
+### Community Chat
 
-- `POST /api/matches/:id/chat`
-- `GET /api/matches/:id/chat`
+| Method | Endpoint                | Purpose                |
+| ------ | ----------------------- | ---------------------- |
+| POST   | `/api/matches/:id/chat` | Send a chat message    |
+| GET    | `/api/matches/:id/chat` | Retrieve chat messages |
 
 ### Ask Match AI
 
-- `POST /api/matches/:id/ask`
+| Method | Endpoint               | Purpose                      |
+| ------ | ---------------------- | ---------------------------- |
+| POST   | `/api/matches/:id/ask` | Ask a match-related question |
 
-### Simulation
+### Match Simulation
 
-- `POST /api/matches/demo/simulate` (admin only)
+| Method | Endpoint                     | Purpose                          |
+| ------ | ---------------------------- | -------------------------------- |
+| POST   | `/api/matches/demo/simulate` | Simulate a delivery (admin only) |
 
-## WebSocket
+## 🔌 WebSocket
 
-Connect to:
+### Local Development
 
 ```text
 ws://localhost:5000/ws?matchId=demo&since=0
 ```
 
-The server broadcasts ball events and other real-time match updates to connected clients.
+### Production
 
-The `since` parameter supports receiving missed ball events after reconnecting.
+```text
+wss://krikbuzz-live-backend-sxdh.onrender.com/ws?matchId=demo&since=0
+```
 
-## Demo Match
+The WebSocket server broadcasts real-time events, including ball updates, match updates, commentary, chat, typing indicators, online counts, and leaderboard updates.
 
-The backend automatically maintains a demo cricket match with match ID `demo`. The simulator generates deliveries continuously for live match updates.
+The `since` parameter supports replaying missed ball events after reconnection.
 
-## Security
+## 🏏 Demo Match Simulator
 
-- Password hashing
-- JWT authentication
-- Role-based access control
-- Chat rate limiting
-- AI-based chat moderation
+The backend maintains a demo match with the match ID:
 
-## Project
+```text
+demo
+```
 
-**Krikbuzz Live** – Full Stack Developer Assessment Project.
+The simulator generates cricket deliveries continuously and stores match updates in MongoDB.
+
+## 🤖 AI Fallback Handling
+
+The application includes fallback mechanisms for AI service failures:
+
+- Alternative commentary when Gemini is unavailable.
+- Fallback responses for Ask Match AI.
+- Local rule-based moderation when Gemini is unavailable.
+
+## 🔐 Security
+
+- Password hashing using bcrypt.
+- JWT-based authentication.
+- Role-based access control.
+- Protected API routes.
+- Chat message validation and rate limiting.
+- Environment-based secret management.
+- AI-assisted chat moderation.
+
+## ☁️ Deployment
+
+The backend is deployed using **Render** and connects to **MongoDB Atlas** for persistent data storage.
+
+Production environment variables are configured through the Render dashboard.
+
+**Production API:** https://krikbuzz-live-backend-sxdh.onrender.com/api/health
+
+## 👨‍💻 Project
+
+**Krikbuzz Live**  
+Full Stack Developer Assessment Project.
+
+Developer GitHub: https://github.com/shubhamHaral
+
+---
+
+Built with Node.js, Express.js, MongoDB, WebSockets, and Google Gemini AI.

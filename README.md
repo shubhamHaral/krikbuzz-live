@@ -1,126 +1,137 @@
 # 🏏 Krikbuzz Live
 
-**A Real-Time Cricket Match Centre with AI-Powered Features**
+A Real-Time Cricket Match Centre with AI-Powered Features**
 
-Krikbuzz Live is a full-stack cricket match application that provides real-time scores, ball-by-ball updates, fan predictions, leaderboards, community chat and AI-powered match assistance.
+Krikbuzz Live is a full-stack cricket match application that brings live match updates, ball-by-ball commentary, fan predictions, leaderboards, community interaction, and AI-powered match assistance into one platform.
 
 Built as a Full Stack Developer assessment project.
 
+## 🌐 Live Application
+
+- Frontend: https://krikbuzz-live-beige.vercel.app/
+- Backend: https://krikbuzz-live-backend-sxdh.onrender.com
+- GitHub Repository:** https://github.com/shubhamHaral/krikbuzz-live
+
 ## 🚀 Features
 
-### Live Match Centre
-
+### 1. Live Match Centre
 - Live cricket scoreboard.
 - Real-time ball-by-ball updates.
-- Runs, wickets, overs and run rate.
+- Runs, wickets, overs, and run rate.
 - Continuous demo match simulator.
+- Live match event updates through WebSockets.
 
-### Fan Predictions
+### 2. Fan Predictions
+- Predict the total runs in the upcoming over.
+- Prediction categories: 0–5, 6–10, and 11+.
+- Automatic prediction locking.
+- Prediction result calculation and scoring.
+- Leaderboard based on prediction performance.
 
-- Predict the next over's total runs.
-- Prediction buckets: 0–5, 6–10 and 11+.
-- Automatic prediction locking and scoring.
-- Live prediction leaderboard.
-
-### Fan Community
-
+### 3. Fan Community
 - Real-time fan chat.
 - Typing indicators.
 - Message reactions.
 - Chat rate limiting.
-- AI-based message moderation.
+- AI-assisted message moderation.
+- Local rule-based moderation fallback when Gemini is unavailable.
 
-### AI Features
-
-- Ask Match AI for match-related information.
+### 4. AI-Powered Features
+- Ask Match AI for match-related questions.
 - AI-generated ball commentary.
-- Match-data-grounded answers.
-- Fallback handling when Gemini is unavailable.
+- Answers based on available match information.
+- Fallback responses when the AI service is unavailable.
 
-### Authentication
-
-- User signup and login.
-- JWT authentication.
+### 5. Authentication and Authorization
+- User registration and login.
+- JWT-based authentication.
+- Password hashing.
 - Fan and admin roles.
 - Protected backend routes.
 
 ## 🛠️ Technology Stack
 
-| Area           | Technologies                  |
-| -------------- | ----------------------------- |
-| Frontend       | React, Vite, JavaScript       |
-| Styling        | Tailwind CSS                  |
-| Backend        | Node.js, Express.js           |
-| Database       | MongoDB, Mongoose             |
-| Authentication | JWT, bcrypt                   |
-| Real-time      | WebSocket (`ws`)              |
-| AI             | Google Gemini API             |
-| Development    | Git, GitHub, Postman, VS Code |
+| Area | Technologies |
+|---|---|
+| Frontend | React, Vite, JavaScript |
+| Styling | Tailwind CSS |
+| Backend | Node.js, Express.js |
+| Database | MongoDB, Mongoose |
+| Authentication | JWT, bcrypt |
+| Real-time Communication | WebSocket (`ws`) |
+| AI Integration | Google Gemini API |
+| API Testing | Postman |
+| Development Tools | Git, GitHub, VS Code |
+| Frontend Hosting | Vercel |
+| Backend Hosting | Render |
 
 ## 📁 Project Structure
 
 ```text
-Krikbuzz-Live/
+krikbuzz-live/
 │
 ├── client/
-│   ├── src/
 │   ├── public/
+│   ├── src/
 │   ├── .env.example
-│   ├── README.md
 │   └── package.json
 │
 ├── server/
 │   ├── src/
+│   │   ├── controllers/
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   ├── services/
+│   │   └── scripts/
 │   ├── .env.example
-│   ├── README.md
 │   └── package.json
 │
+├── ARCHITECTURE.md
 ├── README.md
-└── ARCHITECTURE.md
+└── .gitignore
 ```
 
-## ⚙️ Installation and Setup
+## ⚙️ Local Installation and Setup
 
 ### Prerequisites
 
 - Node.js
 - npm
-- MongoDB database
+- MongoDB (local MongoDB or MongoDB Atlas)
 - Google Gemini API key (for AI integration)
 
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/shubhamHaral/krikbuzz-live.git
 cd krikbuzz-live
 ```
 
-### 2. Setup the backend
+### 2. Configure the backend
 
 ```bash
 cd server
 npm install
 ```
 
-Create a `.env` file inside the server folder using `.env.example`.
+Create a `.env` file inside the `server` directory using `.env.example`.
 
-Configure:
+Configure your MongoDB connection, JWT secret, and Gemini API credentials using the variable names documented in that example file.
 
-```env
-PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
-GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=gemini-3.5-flash-lite
-```
-
-Start the backend:
+### 3. Start the backend
 
 ```bash
 npm run dev
 ```
 
-### 3. Setup the frontend
+The backend runs locally on:
+
+```text
+http://localhost:5000
+```
+
+### 4. Configure the frontend
 
 Open another terminal:
 
@@ -129,20 +140,22 @@ cd client
 npm install
 ```
 
-Create a `.env` file using the client `.env.example`:
+Create a `.env` file inside the `client` directory using `.env.example`.
+
+For local development, configure:
 
 ```env
 VITE_API_URL=http://localhost:5000/api
 VITE_WS_URL=ws://localhost:5000/ws?matchId=demo
 ```
 
-Start the frontend:
+### 5. Start the frontend
 
 ```bash
 npm run dev
 ```
 
-Open the local URL shown by Vite, usually:
+Open the URL displayed by Vite, usually:
 
 ```text
 http://localhost:5173
@@ -150,19 +163,19 @@ http://localhost:5173
 
 ## 🔗 API Endpoints
 
-| Method | Endpoint                             | Purpose                          |
-| ------ | ------------------------------------ | -------------------------------- |
-| GET    | `/api/health`                        | Backend health check             |
-| POST   | `/api/auth/signup`                   | Register a user                  |
-| POST   | `/api/auth/login`                    | User login                       |
-| GET    | `/api/matches`                       | Get matches                      |
-| GET    | `/api/matches/:id/balls?since=<seq>` | Get ball records                 |
-| POST   | `/api/matches/:id/predictions`       | Submit prediction                |
-| GET    | `/api/matches/:id/leaderboard`       | Get leaderboard                  |
-| POST   | `/api/matches/:id/chat`              | Send chat message                |
-| GET    | `/api/matches/:id/chat`              | Get chat messages                |
-| POST   | `/api/matches/:id/ask`               | Ask Match AI                     |
-| POST   | `/api/matches/demo/simulate`         | Simulate a delivery (admin only) |
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/health` | Backend health check |
+| POST | `/api/auth/signup` | Register a user |
+| POST | `/api/auth/login` | User login |
+| GET | `/api/matches` | Retrieve matches |
+| GET | `/api/matches/:id/balls?since=0` | Retrieve ball records |
+| POST | `/api/matches/:id/predictions` | Submit a prediction |
+| GET | `/api/matches/:id/leaderboard` | Retrieve leaderboard |
+| POST | `/api/matches/:id/chat` | Send a chat message |
+| GET | `/api/matches/:id/chat` | Retrieve chat messages |
+| POST | `/api/matches/:id/ask` | Ask Match AI |
+| POST | `/api/matches/demo/simulate` | Simulate a delivery (admin only) |
 
 ### WebSocket
 
@@ -170,100 +183,89 @@ http://localhost:5173
 /ws?matchId=demo&since=0
 ```
 
-The WebSocket connection delivers real-time match events and supports replaying missed ball events using sequence numbers.
+WebSocket communication supports real-time match events and replay of missed ball events using sequence numbers.
 
-## 🧪 Test Accounts
+## 🤖 AI Integration
 
-Use the following accounts for application testing.
+Google Gemini is integrated into three main application features:
 
-| Role  | Email                      | Password                  |
-| ----- | -------------------------- | ------------------------- |
-| Fan   | [Add verified test email]  | [Add test password]       |
-| Admin | [Add verified admin email] | [Add admin test password] |
-
-Replace the placeholders with working test credentials before submission. Do not publish personal account passwords.
-
-## 📊 Feature Implementation Status
-
-| Feature                     | Status      |
-| --------------------------- | ----------- |
-| User signup and login       | Implemented |
-| JWT authentication          | Implemented |
-| Role-based authorization    | Implemented |
-| Live scoreboard             | Implemented |
-| Ball-by-ball updates        | Implemented |
-| WebSocket communication     | Implemented |
-| Prediction system           | Implemented |
-| Prediction scoring          | Implemented |
-| Leaderboard                 | Implemented |
-| Fan community chat          | Implemented |
-| Chat rate limiting          | Implemented |
-| AI chat moderation          | Implemented |
-| Ask Match AI                | Implemented |
-| AI commentary with fallback | Implemented |
-| Demo match simulator        | Implemented |
-| Responsive frontend         | Implemented |
-
-## 🤖 AI Usage Log
-
-Google Gemini AI is integrated into the application for:
-
-1. **AI Commentary:** Generates cricket commentary based on delivery information.
-2. **Ask Match AI:** Answers questions using available match information.
-3. **Chat Moderation:** Checks messages for harmful or abusive content.
+1. AI Commentary: Generates commentary based on match delivery information.
+2. Ask Match AI: Answers cricket-related questions using available match information.
+3. Chat Moderation: Helps identify harmful or abusive messages.
 
 ### AI Fallback Handling
 
-- Fallback commentary is used when Gemini is unavailable.
-- Unsupported match questions receive an unavailable-information response.
-- Chat messages are rejected when AI moderation is unavailable.
+The application includes fallback handling for AI service failures:
 
-AI responses are designed to use available match information rather than inventing match facts.
+- Fallback commentary when Gemini is unavailable.
+- Alternative responses when AI match assistance is unavailable.
+- Local rule-based moderation when Gemini cannot be reached.
+- Harmful messages matching configured moderation rules are blocked.
 
-## 🏗️ Architecture
+AI-generated answers should use available match data rather than inventing match statistics.
 
-For the system architecture diagram, database data model, application data flow and technical trade-offs, see:
+## 🏗️ System Architecture
 
-[`ARCHITECTURE.md`](ARCHITECTURE.md)
+The application uses a React frontend connected to an Express backend through REST APIs and WebSockets.
 
-## 🌐 Live Demo
+MongoDB stores application data, including users, matches, ball records, predictions, and chat messages.
 
-**Frontend:** [Add deployed frontend URL]
+For the architecture diagram, database models, application data flow, and technical details, see:
 
-**Backend:** [Add deployed backend URL]
+[ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## 🧪 Testing
 
-The application has been tested for:
+The project includes development and manual testing of:
 
-- User authentication.
-- Fan and admin access restrictions.
-- Scoreboard calculations.
+- User registration and login.
+- Authentication and role-based access.
+- Live scoreboard calculations.
 - Ball-by-ball updates.
+- WebSocket communication.
 - Prediction submission and scoring.
-- Leaderboard points.
-- Real-time chat.
-- Chat rate limiting.
-- Ask Match AI responses.
-- Responsive frontend layout.
+- Leaderboard functionality.
+- Fan community chat.
+- Chat rate limiting and moderation.
+- Ask Match AI.
+- AI fallback handling.
+- Responsive frontend navigation.
 
-## 🔐 Environment Variables
+Individual features should be re-tested against the deployed application before final submission.
 
-Environment variables are documented in:
+## ☁️ Deployment
 
-- `client/.env.example`
-- `server/.env.example`
+### Frontend
+Deployed using Vercel.
 
-Never commit actual `.env` files, API keys, database credentials or JWT secrets.
+Production environment variables:
+
+```env
+VITE_API_URL=https://krikbuzz-live-backend-sxdh.onrender.com/api
+VITE_WS_URL=wss://krikbuzz-live-backend-sxdh.onrender.com/ws?matchId=demo
+```
+
+### Backend
+Deployed using Render.
+
+The backend connects to MongoDB Atlas for persistent database storage.
+
+Configure production environment variables in the Render dashboard. Never expose database credentials, API keys, or JWT secrets in the repository.
+
+## 🔐 Security
+
+- JWT-based authentication.
+- Hashed user passwords.
+- Role-based route protection.
+- Chat message validation and rate limiting.
+- Environment variables for sensitive credentials.
+- No real `.env` files or secrets should be committed to GitHub.
 
 ## 👨‍💻 Developer
 
-**Project:** Krikbuzz Live
-
-**Type:** Full Stack Developer Assessment Project
-
-**GitHub:** https://github.com/shubhamHaral
+Project: Krikbuzz Live  
+Project Type: Full Stack Developer Assessment  
+GitHub: https://github.com/shubhamHaral
 
 ---
-
-Built with React, Node.js, MongoDB, WebSockets and Google Gemini AI.
+Built with React, Node.js, Express, MongoDB, WebSockets, and Google Gemini AI.
