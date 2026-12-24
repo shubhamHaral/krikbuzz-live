@@ -79,7 +79,18 @@ const recordBall = async (matchId, delivery) => {
     }
 
     const totalRuns = runs + extras;
-    const nextSeq = match.lastBallSeq + 1;
+    // Recover the sequence counter from the latest saved ball.
+    const latestBall = await Ball.findOne({
+        match: match._id,
+    })
+        .sort({ seq: -1 })
+        .select("seq")
+        .lean();
+
+    const highestSavedSeq = Number(latestBall?.seq || 0);
+
+    const nextSeq =
+        Math.max(Number(match.lastBallSeq || 0), highestSavedSeq) + 1;
     const previousLegalBalls = inningsData.legalBalls;
     const over = Math.floor(previousLegalBalls / 6) + 1;
 
